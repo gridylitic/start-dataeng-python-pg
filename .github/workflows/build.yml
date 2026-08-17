@@ -1,0 +1,41 @@
+# Maintenance instrumentation for this repository - a student never needs
+# this and never touches it. Every push and every Monday: install the pinned
+# dependencies fresh and run the whole pipeline end to end against a real
+# PostgreSQL and the real public API, twice, so dependency rot and API drift
+# are caught here instead of by a reader mid-track. Deliberately has NO
+# deploy anywhere: the starting point is local-only by ruling.
+name: build
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "0 3 * * 1"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: start
+          POSTGRES_USER: start
+          POSTGRES_PASSWORD: change-me
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U start"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install pinned dependencies and run the pipeline twice
+        run: |
+          pip install -r requirements.txt
+          python pipeline.py
+          python pipeline.py
