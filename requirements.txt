@@ -1,0 +1,5 @@
+# Pinned so the starter runs the same way on every machine. Your track's
+# checkpoints will grow this list; the starter keeps it to exactly what the
+# pipeline needs.
+psycopg[binary]==3.2.3
+requests==2.32.3
